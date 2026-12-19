@@ -1,0 +1,9 @@
+vehicle_class,model,intended_use,range_km_stated,battery_kwh,energy_kwh_per_100km,energy_source,max_speed_kmh,warranty_years,compatible_chargers_per_report,payload_kg,cargo_volume_l,swappable_battery,report_page,notes
+e-2W,Simple One,Quick-commerce rider,212,5,2.36,derived (battery/range),105,3,Bharat AC001 / LEV AC (IS 17017-22-1),,,,26,Longest stated range; stated range likely optimistic
+e-2W,Hero Optima,Quick-commerce rider,140,3,2.14,derived (battery/range),45,3,Bharat AC001 / LEV AC (IS 17017-22-1),,,,27,Low top speed is fine for dark-store zones
+e-2W,Ola S1,Quick-commerce rider,141,2.98,3.3,report (Table 24),75.3,3,Bharat AC001 / LEV AC (IS 17017-22-1),,,,150,"Report conflict: p26 card shows 2 kW(h), 95 km/h, 5-yr warranty. Table 24 values used"
+e-2W,Vida V1,Quick-commerce rider,110,3.94,3.58,derived (battery/range),80,3,Bharat AC001 / LEV AC (IS 17017-22-1),,,,26,May need a midday charge or swap
+e-2W,Bajaj Chetak,Quick-commerce rider,108,4.2,3.89,derived (battery/range),63,3,Bharat AC001 / LEV AC (IS 17017-22-1),,,,26,May need a midday charge or swap
+e-3W,Mahindra Treo Yaari SFT,Commercial / cargo (report reference model),129,3.7,3.41,report (Table 24),,3,Bharat AC001; Bharat DC001; Type-II AC,,,,150,"Report prints max speed as 0 (data gap), left blank. Assumed 80 km/day in report"
+e-3W,E-ALFA,e-3W (e-rickshaw card),85,5,5.88,derived (battery/range),25,2,Bharat AC001; Bharat DC001; Type-II AC,,,,28,Low top speed (25 km/h) and 2-year warranty; report gives no cargo specs
+e-3W,Piaggio Ape E-City,Piaggio e-3W (passenger card),110,7.5,6.82,derived (battery/range),45,3,Bharat AC001; Bharat DC001; Type-II AC,,,,27,Report conflict: p33 gives 159 km range (would be 4.72 kWh/100 km)

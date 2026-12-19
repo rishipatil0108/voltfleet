@@ -1,0 +1,92 @@
+==============================================================================
+EV FLEET DISPATCH ASSISTANT - Pune last-mile prototype (ALL operational data simulated)
+==============================================================================
+WARNING: payload_kg and cargo_volume_l are EMPTY in the CSV. PLACEHOLDER ASSUMPTIONS are used:
+   - Simple One                 payload    15 kg | cargo    40 L (assumed)
+   - Hero Optima                payload    15 kg | cargo    40 L (assumed)
+   - Ola S1                     payload    15 kg | cargo    40 L (assumed)
+   - Vida V1                    payload    15 kg | cargo    40 L (assumed)
+   - Bajaj Chetak               payload    15 kg | cargo    40 L (assumed)
+   - Mahindra Treo Yaari SFT    payload   550 kg | cargo  1500 L (assumed)
+   - E-ALFA                     payload   450 kg | cargo  1400 L (assumed)
+   - Piaggio Ape E-City         payload   500 kg | cargo  1500 L (assumed)
+WARNING: max_speed_kmh missing for ['Mahindra Treo Yaari SFT']; default 50.0 km/h used.
+NOTE: range safety factor 0.8 applied (range x0.8, consumption /0.8).
+
+Simulated 20 vehicles ({'e-2W': 11, 'e-3W': 9}), status mix {'available': 14, 'on_route': 3, 'maintenance': 2, 'charging': 1}
+Simulated 30 deliveries (sizes {'small': 11, 'large': 11, 'medium': 8}, express 5)
+
+ENERGY MODEL: ML residual trained on SYNTHETIC data only (no real telemetry exists).
+  train/test = 4800/1200 | residual MAE 0.00181 kWh/km, R2 0.920
+  consumption MAE: hybrid 0.181 vs physics-only 0.765 kWh/100km (vs synthetic truth)
+
+ASSIGNMENTS
+  D-02 -> V-15 (Vida V1) cost 0.384 | why it won (vs average alternative): 1) load fit: 32% load utilisation vs 1% load utilisation (+0.048); 2) energy cost: INR 2.79 energy vs INR 6.17 energy (+0.025); 3) battery wear: wear 0.04 vs wear 0.10 (+0.009) | runner-up V-01 (Simple One) scores better alone (0.265) but lost in the global optimum: V-01 serves D-21, and swapping would raise total cost by +0.042
+  D-04 -> V-11 (Simple One) cost 0.404 | why it won (vs average alternative): 1) load fit: 29% load utilisation vs 1% load utilisation (+0.041) | runner-up V-01 (Simple One) scores better alone (0.292) but lost in the global optimum: V-01 is needed for D-21, which V-11 cannot serve (earliest finish 10:29 is after window end 10:28)
+  D-05 -> V-10 (Simple One) cost 0.386 | why it won (vs average alternative): 1) load fit: 41% load utilisation vs 1% load utilisation (+0.050); 2) energy cost: INR 3.83 energy vs INR 7.86 energy (+0.032); 3) battery wear: wear 0.06 vs wear 0.14 (+0.015) | runner-up V-01 (Simple One) scores better alone (0.320) but lost in the global optimum: V-01 serves D-21, and swapping would raise total cost by +0.009
+  D-09 -> V-03 (Bajaj Chetak) cost 0.310 | why it won (vs average alternative): 1) load fit: 98% load utilisation vs 3% load utilisation (+0.119); 2) energy cost: INR 4.35 energy vs INR 6.63 energy (+0.017) | runner-up V-01 (Simple One) scores better alone (0.164) but lost in the global optimum: V-01 is needed for D-21, which V-03 cannot serve (would end at 12.3% SoC (minimum 15%))
+  D-12 -> V-18 (E-ALFA) cost 0.456 | why it won (vs average alternative): 1) battery left: 66% SoC left vs 42% SoC left (+0.073); 2) deadline slack: 83 min slack vs 68 min slack (+0.029); 3) energy cost: INR 3.81 energy vs INR 5.37 energy (+0.009) | runner-up V-01 (Simple One) scores better alone (0.420) but lost in the global optimum: V-01 serves D-21, and swapping would raise total cost by +0.106
+  D-15 -> V-05 (Bajaj Chetak) cost 0.389 | why it won (vs average alternative): 1) deadline slack: 126 min slack vs 91 min slack (+0.045); 2) energy cost: INR 2.57 energy vs INR 7.92 energy (+0.045); 3) load fit: 30% load utilisation vs 1% load utilisation (+0.037) | runner-up V-11 (Simple One) scores better alone (0.325) but lost in the global optimum: V-11 is needed for D-04, which V-05 cannot serve (would end at 12.7% SoC (minimum 15%))
+  D-16 -> V-06 (E-ALFA) cost 0.598 | why it won (vs runner-up): 1) deadline slack: 64 min slack vs 9 min slack (+0.104); 2) energy cost: INR 2.88 energy vs INR 8.54 energy (+0.043); 3) battery wear: wear 0.08 vs wear 0.13 (+0.007) | runner-up V-02 (Mahindra Treo Yaari SFT) lost: cost 0.682 vs 0.598, mainly on deadline slack
+  D-17 -> V-13 (Mahindra Treo Yaari SFT) cost 0.328 | why it won (vs runner-up): 1) energy cost: INR 6.83 energy vs INR 9.26 energy (+0.018); 2) battery wear: wear 0.11 vs wear 0.14 (+0.005) | runner-up V-02 (Mahindra Treo Yaari SFT) lost: cost 0.340 vs 0.328, mainly on energy cost
+  D-19 -> V-12 (Piaggio Ape E-City) cost 0.511 | why it won (vs average alternative): no single component stands out (near-identical alternatives) | runner-up V-18 (E-ALFA) scores better alone (0.384) but lost in the global optimum: V-18 serves D-12, and swapping would raise total cost by +0.046
+  D-21 -> V-01 (Simple One) cost 0.484 | why it won (vs runner-up): 1) battery left: 65% SoC left vs 33% SoC left (+0.097) | runner-up V-10 (Simple One) lost: cost 0.559 vs 0.484, mainly on battery left
+  D-25 -> V-08 (E-ALFA) cost 0.458 | why it won (vs average alternative): 1) energy cost: INR 3.73 energy vs INR 4.93 energy (+0.017); 2) battery wear: wear 0.05 vs wear 0.10 (+0.008) | runner-up V-02 (Mahindra Treo Yaari SFT) scores better alone (0.344) but lost in the global optimum: V-02 serves D-30, and swapping would raise total cost by +0.070
+  D-30 -> V-02 (Mahindra Treo Yaari SFT) cost 0.233 | why it won (vs runner-up): 1) battery left: 61% SoC left vs 42% SoC left (+0.057); 2) energy cost: INR 5.24 energy vs INR 7.82 energy (+0.020); 3) battery wear: wear 0.08 vs wear 0.13 (+0.007) | runner-up V-13 (Mahindra Treo Yaari SFT) lost: cost 0.317 vs 0.233, mainly on battery left
+
+REJECTIONS / QUEUE
+  D-01: queued: 4 feasible vehicle(s) (V-02, V-12, V-13, V-18) all taken by other deliveries in the global optimum
+  D-03: queued: 3 feasible vehicle(s) (V-02, V-06, V-13) all taken by other deliveries in the global optimum
+  D-06: queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum
+  D-07: queued: 1 feasible vehicle(s) (V-02) all taken by other deliveries in the global optimum
+  D-08: queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum
+  D-10: queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum
+  D-11: queued: 4 feasible vehicle(s) (V-02, V-08, V-13, V-18) all taken by other deliveries in the global optimum
+  D-13: queued: 2 feasible vehicle(s) (V-02, V-13) all taken by other deliveries in the global optimum
+  D-14: queued: 7 feasible vehicle(s) (V-01, V-02, V-10, V-11, V-13, V-15, V-18) all taken by other deliveries in the global optimum
+  D-18: queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum
+  D-20: queued: 5 feasible vehicle(s) (V-02, V-08, V-12, V-13, V-18) all taken by other deliveries in the global optimum
+  D-22: queued: 8 feasible vehicle(s) (V-01, V-02, V-03, V-10, V-11, V-13, V-15, V-18) all taken by other deliveries in the global optimum
+  D-23: queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum
+  D-24: queued: 9 feasible vehicle(s) (V-01, V-02, V-05, V-08, V-10, V-11, V-13, V-15, V-18) all taken by other deliveries in the global optimum
+  D-26: queued: 8 feasible vehicle(s) (V-01, V-02, V-08, V-10, V-11, V-13, V-15, V-18) all taken by other deliveries in the global optimum
+  D-27: queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum
+  D-28: queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum
+  D-29: queued: 5 feasible vehicle(s) (V-01, V-02, V-05, V-10, V-11) all taken by other deliveries in the global optimum
+
+LOW-BATTERY ALERTS
+  V-12 (Piaggio Ape E-City) SoC 21% | LOW_SOC+CANNOT_COVER_PENDING | pending D-01,D-03,D-06,D-07,D-08,D-10,D-11,D-13,D-14,D-18,D-20,D-22,D-23,D-24,D-26,D-27,D-28 | priority 0.765
+  V-06 (E-ALFA) SoC 27% | LOW_SOC+CANNOT_COVER_PENDING | pending D-01,D-03,D-06,D-07,D-10,D-11,D-13,D-14,D-20,D-22,D-23,D-24,D-26,D-27,D-28,D-29 | priority 0.709
+  V-08 (E-ALFA) SoC 33% | CANNOT_COVER_PENDING | pending D-01,D-03,D-06,D-08,D-10,D-11,D-13,D-14,D-18,D-22,D-23,D-26,D-27,D-28 | priority 0.657
+  V-13 (Mahindra Treo Yaari SFT) SoC 26% | LOW_SOC+CANNOT_COVER_PENDING | pending D-01,D-06,D-08,D-10,D-11,D-13,D-14,D-18,D-22,D-23,D-24,D-26,D-27,D-28 | priority 0.610
+  V-18 (E-ALFA) SoC 52% | CANNOT_COVER_PENDING | pending D-03,D-08,D-10,D-11,D-13,D-14,D-18,D-23,D-26,D-27,D-28 | priority 0.584
+  V-09 (Hero Optima) SoC 13% | LOW_SOC+CANNOT_COVER_PENDING | pending D-14,D-22,D-24,D-26,D-29 | priority 0.239
+  V-14 (Hero Optima) SoC 19% | LOW_SOC+CANNOT_COVER_PENDING | pending D-14,D-22,D-24,D-26,D-29 | priority 0.236
+  V-05 (Bajaj Chetak) SoC 34% | CANNOT_COVER_PENDING | pending D-14,D-22,D-24,D-26,D-29 | priority 0.229
+  V-15 (Vida V1) SoC 34% | CANNOT_COVER_PENDING | pending D-14,D-22,D-26,D-29 | priority 0.223
+  V-03 (Bajaj Chetak) SoC 13% | LOW_SOC+CANNOT_COVER_PENDING | pending D-14,D-22,D-24,D-26 | priority 0.184
+  V-02 (Mahindra Treo Yaari SFT) SoC 56% | CANNOT_COVER_PENDING | pending D-07 | priority 0.178
+  V-10 (Simple One) SoC 27% | LOW_SOC+CANNOT_COVER_PENDING | pending D-14,D-24,D-26 | priority 0.170
+
+CHARGING APPOINTMENTS
+  V-12 -> CH-3 19 Dec 09:45-10:19 +4.17 kWh INR 41.72 | LOW_SOC+CANNOT_COVER_PENDING (SoC 21%); pending 17 (2270 kg); deadline = latest finish that still serves earliest pending delivery
+  V-06 -> CH-4 19 Dec 09:30-09:48 +2.94 kWh INR 41.19 | LOW_SOC+CANNOT_COVER_PENDING (SoC 27%); pending 16 (1884 kg); deadline = latest finish that still serves earliest pending delivery
+  V-08 -> CH-4 19 Dec 10:00-10:16 +2.52 kWh INR 35.34 | CANNOT_COVER_PENDING (SoC 33%); pending 14 (2033 kg); deadline = latest finish that still serves earliest pending delivery
+  V-13 -> CH-3 19 Dec 10:45-11:04 +2.23 kWh INR 22.27 | LOW_SOC+CANNOT_COVER_PENDING (SoC 26%); pending 14 (1831 kg); deadline = latest finish that still serves earliest pending delivery
+  V-18 -> CH-1 19 Dec 09:45-10:14 +1.56 kWh INR 13.25 | CANNOT_COVER_PENDING (SoC 52%); pending 11 (1796 kg); deadline = latest finish that still serves earliest pending delivery
+  V-09 -> CH-2 19 Dec 09:00-09:41 +2.2 kWh INR 18.74 | LOW_SOC+CANNOT_COVER_PENDING (SoC 13%); pending 5 (15 kg); deadline = latest finish that still serves earliest pending delivery
+  V-14 -> CH-1 19 Dec 09:00-09:33 +1.76 kWh INR 14.96 | LOW_SOC+CANNOT_COVER_PENDING (SoC 19%); pending 5 (15 kg); deadline = latest finish that still serves earliest pending delivery
+  V-05 -> CH-2 19 Dec 10:00-10:37 +2.02 kWh INR 17.2 | CANNOT_COVER_PENDING (SoC 34%); pending 5 (15 kg); deadline = latest finish that still serves earliest pending delivery
+  V-15 -> CH-1 19 Dec 10:30-11:08 +2.07 kWh INR 17.56 | CANNOT_COVER_PENDING (SoC 34%); pending 4 (13 kg); deadline = latest finish that still serves earliest pending delivery
+  V-03 -> CH-2 19 Dec 10:45-11:42 +3.13 kWh INR 26.59 | LOW_SOC+CANNOT_COVER_PENDING (SoC 13%); pending 4 (14 kg); deadline = latest finish that still serves earliest pending delivery | DEADLINE AT RISK: no slot finishes in time
+  V-02 -> CH-4 19 Dec 10:30-10:38 +1.26 kWh INR 17.6 | CANNOT_COVER_PENDING (SoC 56%); pending 1 (216 kg); deadline = latest finish that still serves earliest pending delivery | DEADLINE AT RISK: no slot finishes in time
+  V-10 -> CH-1 19 Dec 11:15-12:04 +2.66 kWh INR 22.64 | LOW_SOC+CANNOT_COVER_PENDING (SoC 27%); pending 3 (10 kg); deadline = latest finish that still serves earliest pending delivery | DEADLINE AT RISK: no slot finishes in time
+
+==============================================================================
+SUMMARY
+  Assignment rate        : 12/30 = 40%
+  Avg remaining SoC      : 41.7% (assigned vehicles, after trip)
+  Vehicles flagged       : 12
+  Total charging cost    : INR 289.06 (28.5 kWh)
+  Energy model MAE       : 0.181 kWh/100km (residual 0.00181 kWh/km, R2 0.920; SYNTHETIC data)
+  Outputs written to     : /home/claude/ev_dispatch/output/
