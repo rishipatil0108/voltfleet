@@ -34,7 +34,8 @@ Defaults: `run` 20 vehicles / 30 deliveries, `summary` 10 / 6, `export` 20 / 6; 
 | `station.html` | public charging stations map plus cards for **low-battery vehicles that were not dispatched**; **Route** draws the path from the vehicle to its assigned nearest station with a free port |
 
 The Dashboard passes the scenario (`vehicles`, `deliveries`, `seed`, `temp`) to the Deliveries and Stations pages in the URL query string.
-Road geometry for Route buttons comes from the public OSRM demo server; if it cannot be reached a dashed straight line is drawn.
+Road geometry for Route buttons comes from public OSRM servers (`routing.js` tries the OSRM demo server, then routing.openstreetmap.de, 12 s each);
+if none can be reached a dashed straight line is drawn and the route strip says so (the browser console shows which server failed).
 Vehicle photos are read from `img/<model-slug>.png` and `img/<model-slug>-sm.png` (see `vehicles.js`).
 
 **API:** `serve` exposes `GET /api/dispatch` (vehicles, deliveries, seed, temp; the result includes a `stations` block with the station list,
@@ -62,6 +63,7 @@ The dashboard also has a **Manual dispatcher vs optimised** section (Compare but
 | `map.html`, `map.js`, `map.css` | deliveries map with Route buttons |
 | `station.html`, `station.js`, `station.css` | stations map with low-battery vehicle cards and Route buttons |
 | `vehicles.js` | helper that builds vehicle photo tags from the model name |
+| `routing.js` | shared road-routing helper (public OSRM servers with fallback) used by `map.js` and `station.js` |
 | `img/`, `logo.png` | vehicle photos and logo |
 | `requirements.txt` | Python dependencies |
 
