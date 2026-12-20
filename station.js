@@ -256,20 +256,9 @@ const vehicleIcon = id => L.divIcon({
     iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -15]
 });
 
-async function fetchRoad(p) {
-    // Road geometry from the public OSRM demo server; falls back to a straight dashed line if unreachable.
-    try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 5000);
-        const url = `https://router.project-osrm.org/route/v1/driving/${p.lon},${p.lat};${p.slon},${p.slat}?overview=full&geometries=geojson`;
-        const res = await fetch(url, { signal: ctrl.signal });
-        clearTimeout(timer);
-        const j = await res.json();
-        if (j.code === "Ok" && j.routes && j.routes.length) {
-            return { coords: j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]), km: j.routes[0].distance / 1000 };
-        }
-    } catch (_) { /* fall through */ }
-    return null;
+function fetchRoad(p) {
+    // Road geometry via routing.js (several public OSRM servers); null -> straight dashed line
+    return fetchRoadRoute([p.lat, p.lon], [p.slat, p.slon]);
 }
 
 async function toggleRoute(vid) {

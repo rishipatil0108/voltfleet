@@ -77,16 +77,10 @@ async function showRoute(i) {
 
     let latlngs = [[from.lat, from.lon], [to.lat, to.lon]];
     let road = null;
-    try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=full&geometries=geojson`;
-        const res = await fetch(url);
-        const j = await res.json();
-        if (!res.ok || j.code !== "Ok") throw new Error(j.message || "routing failed");
-        const rt = j.routes[0];
-        latlngs = rt.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
-        road = { km: (rt.distance / 1000).toFixed(1), min: Math.round(rt.duration / 60) };
-    } catch (err) {
-        console.warn("Road routing unavailable, drawing a straight line:", err);
+    const r = await fetchRoadRoute([from.lat, from.lon], [to.lat, to.lon]);
+    if (r) {
+        latlngs = r.coords;
+        road = { km: r.km.toFixed(1), min: r.min };
     }
     if (mine !== requestId) return;                       // a newer Route click replaced this one
 
