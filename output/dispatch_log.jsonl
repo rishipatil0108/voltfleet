@@ -1,0 +1,11 @@
+{"command": "DISPATCH", "vehicle_id": "V-18", "delivery_id": "D-01", "sent_at": "2026-12-19T19:20:45"}
+{"command": "DISPATCH", "vehicle_id": "V-18", "delivery_id": "D-01", "sent_at": "2026-12-19T23:42:22"}
+{"command": "DISPATCH", "vehicle_id": "V-02", "delivery_id": "D-03", "sent_at": "2026-12-19T23:42:26"}
+{"command": "DISPATCH", "vehicle_id": "V-01", "delivery_id": "D-04", "sent_at": "2026-12-19T23:42:28"}
+{"command": "DISPATCH", "vehicle_id": "V-11", "delivery_id": "D-06", "sent_at": "2026-12-19T23:42:30"}
+{"command": "DISPATCH", "vehicle_id": "V-13", "delivery_id": "D-05", "sent_at": "2026-12-19T23:42:31"}
+{"command": "DISPATCH", "vehicle_id": "V-02", "delivery_id": "D-03", "sent_at": "2026-12-19T23:46:40"}
+{"command": "DISPATCH", "vehicle_id": "V-18", "delivery_id": "D-01", "sent_at": "2026-12-19T23:46:41"}
+{"command": "DISPATCH", "vehicle_id": "V-01", "delivery_id": "D-04", "sent_at": "2026-12-19T23:46:42"}
+{"command": "DISPATCH", "vehicle_id": "V-13", "delivery_id": "D-05", "sent_at": "2026-12-19T23:46:44"}
+{"command": "DISPATCH", "vehicle_id": "V-11", "delivery_id": "D-06", "sent_at": "2026-12-19T23:46:45"}

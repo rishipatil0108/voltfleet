@@ -104,3 +104,15 @@ class HybridEnergyModel:
         out = pd.DataFrame({"baseline": f["baseline_kwh_per_km"].to_numpy(), "residual": resid})
         out["kwh_per_km"] = np.maximum(out["baseline"] + out["residual"], 0.5 * out["baseline"])
         return out
+
+
+_MODEL_CACHE: dict[int, HybridEnergyModel] = {}
+
+
+def get_model(catalog: pd.DataFrame, seed: int = 42) -> HybridEnergyModel:
+    """Return a fitted HybridEnergyModel for ``seed`` (trained once, then cached)."""
+    if seed not in _MODEL_CACHE:
+        model = HybridEnergyModel(seed)
+        model.fit(catalog)
+        _MODEL_CACHE[seed] = model
+    return _MODEL_CACHE[seed]

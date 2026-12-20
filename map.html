@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltFleet - Delivery Schedules</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="map.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <a class="brand" href="home.html" aria-label="VoltFleet home">
+            <span class="brand-mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="#2ed178" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>
+            <span>VoltFleet</span>
+            <span class="brand-tag">EV Fleet Manager</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a href="home.html">Home</a>
+            <a href="index.html">Dashboard</a>
+            <a class="active" href="map.html">Deliveries</a>
+            <a id="navst" href="station.html">Stations</a>
+        </nav>
+    </header>
+
+    <main class="page-main">
+        <div class="dispatch-layout">
+            <section class="map-panel" aria-labelledby="map-title">
+                <div class="map-header">
+                    <div>
+                        <h2 id="map-title">Bengaluru Route Map</h2>
+                        <p>Depot and destination locations across Bengaluru. Press Route on a delivery to draw it.</p>
+                    </div>
+                    <div class="map-legend">
+                        <span class="legend-item"><span class="mk mini depot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-7h10v7"/><path d="M7 17.5h10"/></svg></span>Depot</span>
+                        <span class="legend-item"><span class="mk mini dest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>Destination</span>
+                    </div>
+                </div>
+
+                <div class="route-stats hidden" id="route-stats" aria-live="polite"></div>
+
+                <div id="map"></div>
+            </section>
+
+            <aside class="delivery-panel" aria-labelledby="del-title">
+                <div class="panel-heading">
+                    <div>
+                        <h2 id="del-title">Deliveries</h2>
+                        <p id="scen" class="meta"></p>
+                    </div>
+                    <a class="panel-link" href="index.html">Change scenario</a>
+                </div>
+                <div class="delivery-grid" id="dels"><p class="meta">Loading deliveries…</p></div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>(function(){var l=document.getElementById("navst");if(l&&location.search)l.href="station.html"+location.search;})();</script>
+    <script src="vehicles.js"></script>
+    <script src="map.js"></script>
+</body>
+
+</html>

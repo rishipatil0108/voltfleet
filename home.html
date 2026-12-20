@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171917">
+  <meta name="description"
+    content="VoltFleet helps electric vehicle fleets charge smarter, lower costs, and stay ready for every route.">
+  <title>VoltFleet — Smarter EV fleet charging</title>
+  <link rel="stylesheet" href="style.css">
+  <style>.main-nav a.active{color:#2ed178}</style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="VoltFleet home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="#2ed178" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>
+      <span>VoltFleet</span>
+      <span class="brand-tag">EV Fleet Manager</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="active" href="home.html" aria-current="page">Home</a>
+      <a href="index.html">Dashboard</a>
+      <a href="map.html">Deliveries</a>
+      <a href="station.html">Stations</a>
+    </nav>
+    <a class="button button-small button-primary header-cta" href="index.html">Launch dashboard <span
+        aria-hidden="true">↗</span></a>
+    <a class="mobile-cta" href="#plans">Get started <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> EV FLEET OPTIMIZATION</p>
+        <h1>Schedule smarter.<br>Charge cheaper.<br><span>Keep every EV<br>moving.</span></h1>
+        <p class="hero-description">Assign deliveries based on real energy needs, charge when rates are lowest, and keep
+          your EV fleet ready for the next route.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="index.html">Launch dashboard <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="#how-it-works"><span class="play-icon" aria-hidden="true">▶</span>
+            See how it works</a>
+        </div>
+        <p class="hero-note"><span class="note-check" aria-hidden="true">✓</span> Built for fleets that can’t afford to
+          stand still</p>
+      </div>
+
+      <div class="fleet-panel" aria-label="Example fleet overview">
+        <div class="panel-topline"><span class="window-dots"
+            aria-hidden="true"><i></i><i></i><i></i></span><span>VoltFleet / Overview</span><span
+            class="panel-live"><span class="live-dot"></span> Live</span></div>
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">GOOD MORNING, TEAM</p>
+            <h2>Fleet overview</h2>
+          </div>
+          <span class="panel-date">Today · 8:42 AM</span>
+        </div>
+        <div class="fleet-summary">
+          <div class="summary-item"><span>Active EVs</span><strong>24</strong><small>All on route</small></div>
+          <div class="summary-item"><span>Deliveries</span><strong>38</strong><small>Scheduled today</small></div>
+          <div class="summary-item"><span>Energy saved</span><strong>18.4%</strong><small>This month</small></div>
+        </div>
+        <div class="charge-list">
+          <div class="charge-list-heading"><span>Charging status</span><span>View fleet <span
+                aria-hidden="true">→</span></span></div>
+          <div class="charge-row"><span class="vehicle-icon" aria-hidden="true">01</span><span class="vehicle-name">Van
+              01 <small>Ready for route</small></span><span class="charge-track"><i
+                style="width: 86%"></i></span><strong>86%</strong></div>
+          <div class="charge-row"><span class="vehicle-icon" aria-hidden="true">02</span><span class="vehicle-name">Van
+              02 <small>Charging off-peak</small></span><span class="charge-track"><i
+                style="width: 64%"></i></span><strong>64%</strong></div>
+          <div class="charge-row"><span class="vehicle-icon" aria-hidden="true">03</span><span class="vehicle-name">Van
+              03 <small>Ready for route</small></span><span class="charge-track"><i
+                style="width: 42%"></i></span><strong>42%</strong></div>
+        </div>
+        <div class="panel-footnote"><span aria-hidden="true">↗</span> 31 deep-discharge cycles avoided this month</div>
+      </div>
+    </section>
+
+    <section class="impact-strip section-wrap" id="impact" aria-label="VoltFleet impact">
+      <article class="impact-card">
+        <div class="impact-value">18.4% <span aria-hidden="true">↗</span></div>
+        <p>Less energy used</p>
+      </article>
+      <article class="impact-card">
+        <div class="impact-value">30% <span aria-hidden="true">↘</span></div>
+        <p>Lower charging cost</p>
+      </article>
+      <article class="impact-card">
+        <div class="impact-value">82% <span aria-hidden="true">✓</span></div>
+        <p>Fewer deep discharges</p>
+      </article>
+      <article class="impact-card">
+        <div class="impact-value">79% <span aria-hidden="true">◷</span></div>
+        <p>Charging shifted off-peak</p>
+      </article>
+      <p class="impact-caption">Illustrative results from the R2 optimization scenario</p>
+    </section>
+
+    <section class="challenge-section section-wrap" id="features">
+      <div class="section-heading">
+        <p class="eyebrow">THE SCHEDULING CHALLENGE</p>
+        <h2>Less guesswork.<br><span>More miles moving.</span></h2>
+        <p>Running an electric fleet is a balancing act. VoltFleet helps you get ahead of the moving parts.</p>
+      </div>
+      <div class="challenge-grid">
+        <article class="challenge-card"><span class="card-icon" aria-hidden="true">01</span>
+          <h3>Rising energy costs</h3>
+          <p>Charge when electricity is cheaper, without sacrificing tomorrow’s readiness.</p>
+        </article>
+        <article class="challenge-card"><span class="card-icon" aria-hidden="true">02</span>
+          <h3>Uncertain range</h3>
+          <p>Match each vehicle to the right route using its real battery and energy needs.</p>
+        </article>
+        <article class="challenge-card"><span class="card-icon" aria-hidden="true">03</span>
+          <h3>Battery wear</h3>
+          <p>Smarter charging helps avoid unnecessary deep discharges and extend battery life.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="steps-section" id="how-it-works">
+      <div class="section-wrap steps-inner">
+        <div class="section-heading">
+          <p class="eyebrow">HOW IT WORKS</p>
+          <h2>A calmer way to<br><span>run your fleet.</span></h2>
+        </div>
+        <div class="steps-list">
+          <article class="step"><span>01</span>
+            <div>
+              <h3>Connect your fleet</h3>
+              <p>Bring your vehicles, routes, and charging needs into one simple view.</p>
+            </div>
+          </article>
+          <article class="step"><span>02</span>
+            <div>
+              <h3>Get a smarter schedule</h3>
+              <p>VoltFleet plans charging around energy prices and each day’s routes.</p>
+            </div>
+          </article>
+          <article class="step"><span>03</span>
+            <div>
+              <h3>Keep moving</h3>
+              <p>See what’s ready, what’s charging, and where you’re saving at a glance.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section section-wrap" id="plans">
+      <p class="eyebrow">READY WHEN YOU ARE</p>
+      <h2>Let’s get your fleet<br><span>moving smarter.</span></h2>
+      <p>One clear view of your vehicles, charging, and the road ahead.</p>
+      <a class="button button-primary" href="mailto:hello@voltfleet.example">Get started <span
+          aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer section-wrap">
+    <a class="brand" href="#home" aria-label="VoltFleet home"><span class="brand-mark"><img src="logo.png"
+          alt=""></span><span>VoltFleet</span></a>
+    <p>Smarter energy for every mile.</p>
+    <span>© 2026 VoltFleet</span>
+  </footer>
+</body>
+
+</html>

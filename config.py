@@ -6,7 +6,7 @@ from datetime import datetime
 # ----------------------------------------------------------------------------- global
 SIM_START = datetime(2026, 12, 19, 9, 0)      # simulated "now" (dispatch time)
 CSV_PATH = "EV_fleet_shortlist_2W_3W.csv"
-AMBIENT_TEMP_C = 30.0                         # default ambient temperature (Pune, scenario input)
+AMBIENT_TEMP_C = 30.0                         # default ambient temperature (Bengaluru, scenario input)
 ROAD_FACTOR = 1.3                             # road distance = haversine * ROAD_FACTOR
 
 # ----------------------------------------------------------------------------- CSV gap filling
@@ -31,12 +31,21 @@ AVG_SPEED_KMH = {"e-2W": 25.0, "e-3W": 20.0}
 SERVICE_TIME_MIN = 10.0                       # pickup + handover dwell time per delivery
 
 # ----------------------------------------------------------------------------- fleet simulation
-DEPOTS = {                                    # approximate Pune hubs (lat, lon)
-    "Hinjewadi": (18.5912, 73.7389),
-    "Hadapsar": (18.5089, 73.9260),
-    "Shivajinagar": (18.5308, 73.8475),
+DEPOTS = {                                    # 3 Bengaluru hubs (lat, lon)
+    "Whitefield": (12.9698, 77.7500),
+    "Electronic City": (12.8452, 77.6602),
+    "Yeshwanthpur": (13.0285, 77.5400),
 }
-DEPOT_JITTER_DEG = 0.012                      # ~1.3 km spread around a depot
+# 6 predetermined delivery drop locations (lat, lon) - replaces random distances
+LOCATIONS = {
+    "Koramangala": (12.9352, 77.6245),
+    "Indiranagar": (12.9784, 77.6408),
+    "Jayanagar": (12.9250, 77.5938),
+    "MG Road": (12.9756, 77.6066),
+    "Malleshwaram": (13.0035, 77.5710),
+    "HSR Layout": (12.9116, 77.6474),
+}
+DEPOT_JITTER_DEG = 0.004                      # ~1.3 km spread around a depot
 STATUS_PROBS = {"available": 0.70, "on_route": 0.12, "charging": 0.10, "maintenance": 0.08}
 SOC_MEAN, SOC_STD, SOC_MIN, SOC_MAX = 55.0, 25.0, 8.0, 100.0
 SOH_RANGE = (80.0, 100.0)
@@ -103,3 +112,18 @@ TARIFF_PERIODS = [                            # (start_hour, end_hour, multiplie
     (18, 22, 1.25),   # peak
     (22, 6, 0.75),    # off-peak
 ]
+
+# ----------------------------------------------------------------------------- manual-dispatcher baseline (compare.py)
+# Rules that imitate a fleet manager working by hand, without optimisation software.
+MANUAL_MIN_SOC_PCT = 30.0                     # manager skips any vehicle that "looks" below this SoC (rule of thumb)
+MANUAL_SOC_NOISE_PCT = 5.0                    # SoC the manager sees = true SoC + N(0, noise) (stale / eyeballed readings)
+MANUAL_RANDOM_PICK_PROB = 0.15                # share of decisions where a not-nearest eligible vehicle is picked (human noise)
+MANUAL_PLUG_SOC_PCT = 60.0                    # at end of shift the manager plugs in every vehicle below this SoC
+MANUAL_URGENT_SOC_PCT = 20.0                  # vehicles below this are plugged in immediately instead of at shift end
+PEAK_HOURS = (18, 22)                         # peak-tariff window used in the comparison metrics
+
+# ----------------------------------------------------------------------------- public charging stations (low-battery routing)
+# No live port data exists, so availability is SIMULATED (see stations.py): each port is free with this probability.
+STATION_FREE_PORT_PROB = 0.55
+STATION_REACH_MARGIN = 1.15                   # vehicle must hold energy_to_station * margin to be sent to a station
+STATION_TARIFF_INR_PER_KWH = 18.0             # public-station price before the peak / off-peak multiplier

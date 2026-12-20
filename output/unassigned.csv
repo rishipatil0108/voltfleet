@@ -1,19 +1,21 @@
 delivery_id,reason
-D-01,"queued: 4 feasible vehicle(s) (V-02, V-12, V-13, V-18) all taken by other deliveries in the global optimum"
-D-03,"queued: 3 feasible vehicle(s) (V-02, V-06, V-13) all taken by other deliveries in the global optimum"
-D-06,"queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum"
-D-07,queued: 1 feasible vehicle(s) (V-02) all taken by other deliveries in the global optimum
-D-08,"queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum"
+D-02,"queued: 3 feasible vehicle(s) (V-01, V-02, V-11) all taken by other deliveries in the global optimum"
+D-03,queued: 1 feasible vehicle(s) (V-02) all taken by other deliveries in the global optimum
+D-04,"queued: 2 feasible vehicle(s) (V-01, V-02) all taken by other deliveries in the global optimum"
+D-05,"queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum"
+D-08,queued: 1 feasible vehicle(s) (V-02) all taken by other deliveries in the global optimum
+D-09,queued: 1 feasible vehicle(s) (V-02) all taken by other deliveries in the global optimum
 D-10,"queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum"
-D-11,"queued: 4 feasible vehicle(s) (V-02, V-08, V-13, V-18) all taken by other deliveries in the global optimum"
-D-13,"queued: 2 feasible vehicle(s) (V-02, V-13) all taken by other deliveries in the global optimum"
-D-14,"queued: 7 feasible vehicle(s) (V-01, V-02, V-10, V-11, V-13, V-15, V-18) all taken by other deliveries in the global optimum"
-D-18,"queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum"
-D-20,"queued: 5 feasible vehicle(s) (V-02, V-08, V-12, V-13, V-18) all taken by other deliveries in the global optimum"
-D-22,"queued: 8 feasible vehicle(s) (V-01, V-02, V-03, V-10, V-11, V-13, V-15, V-18) all taken by other deliveries in the global optimum"
-D-23,"queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum"
-D-24,"queued: 9 feasible vehicle(s) (V-01, V-02, V-05, V-08, V-10, V-11, V-13, V-15, V-18) all taken by other deliveries in the global optimum"
-D-26,"queued: 8 feasible vehicle(s) (V-01, V-02, V-08, V-10, V-11, V-13, V-15, V-18) all taken by other deliveries in the global optimum"
-D-27,"queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum"
-D-28,"queued: 3 feasible vehicle(s) (V-02, V-13, V-18) all taken by other deliveries in the global optimum"
-D-29,"queued: 5 feasible vehicle(s) (V-01, V-02, V-05, V-10, V-11) all taken by other deliveries in the global optimum"
+D-11,"queued: 4 feasible vehicle(s) (V-01, V-02, V-11, V-15) all taken by other deliveries in the global optimum"
+D-13,queued: 1 feasible vehicle(s) (V-02) all taken by other deliveries in the global optimum
+D-14,"queued: 5 feasible vehicle(s) (V-01, V-10, V-11, V-13, V-18) all taken by other deliveries in the global optimum"
+D-15,queued: 1 feasible vehicle(s) (V-13) all taken by other deliveries in the global optimum
+D-16,"queued: 4 feasible vehicle(s) (V-01, V-02, V-11, V-15) all taken by other deliveries in the global optimum"
+D-19,"queued: 4 feasible vehicle(s) (V-01, V-02, V-11, V-15) all taken by other deliveries in the global optimum"
+D-22,"queued: no feasible vehicle (first failing rule per vehicle: 8x VOLUME, 6x STATUS, 4x BATTERY, 2x RETURN) | closest battery miss: V-06 (needs 1.89 kWh, has 1.61 kWh usable)"
+D-23,"queued: 6 feasible vehicle(s) (V-01, V-02, V-10, V-11, V-13, V-18) all taken by other deliveries in the global optimum"
+D-25,"queued: 2 feasible vehicle(s) (V-13, V-18) all taken by other deliveries in the global optimum"
+D-26,"queued: no feasible vehicle (first failing rule per vehicle: 8x PAYLOAD, 6x STATUS, 4x BATTERY, 2x RETURN) | closest battery miss: V-06 (needs 1.71 kWh, has 1.61 kWh usable)"
+D-27,"queued: no feasible vehicle (first failing rule per vehicle: 8x PAYLOAD, 6x BATTERY, 6x STATUS) | closest battery miss: V-02 (needs 3.01 kWh, has 2.81 kWh usable)"
+D-29,"queued: 2 feasible vehicle(s) (V-01, V-11) all taken by other deliveries in the global optimum"
+D-30,"queued: 6 feasible vehicle(s) (V-01, V-02, V-10, V-11, V-13, V-18) all taken by other deliveries in the global optimum"

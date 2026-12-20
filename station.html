@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltFleet - Charging Stations</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="station.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <a class="brand" href="home.html" aria-label="VoltFleet home">
+            <span class="brand-mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="#2ed178" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>
+            <span>VoltFleet</span>
+            <span class="brand-tag">EV Fleet Manager</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a href="home.html">Home</a>
+            <a id="navmap" href="map.html">Deliveries</a>
+            <a href="index.html">Dashboard</a>
+            <a href="station.html" class="active">Stations</a>
+        </nav>
+    </header>
+
+    <main class="page-main">
+
+
+        <!-- Low-battery vehicles -> assigned charging stations -->
+        <section class="charge-plan" aria-labelledby="plan-title">
+            <div class="plan-head">
+                <div>
+                    <h2 id="plan-title">Low-battery vehicles &rarr; charging stations</h2>
+                    <p id="plan-sub" class="subtitle">Vehicles that were not dispatched and are low on battery. Press Route to see the path to the nearest charging station.</p>
+                </div>
+                <div id="plan-summary" class="plan-summary"></div>
+            </div>
+            <div id="plan-list" class="plan-list"><p class="empty-msg">Loading assignments&hellip;</p></div>
+        </section>
+
+        <!-- Right Column: Bengaluru Charging Stations Map -->
+        <section class="map-panel" aria-labelledby="map-title">
+            <div class="map-header">
+                <div>
+                    <h2 id="map-title">Bengaluru Stations Map</h2>
+                    <p>Click any charging icon to view ports, operator, and assumed fields.</p>
+                </div>
+                <div class="map-legend">
+                    <span class="legend-item"><span class="dot veh-dot"></span>Vehicle</span>
+                    <span class="legend-item"><span class="dot station-dot"></span>Station</span>
+                    <span class="legend-item"><span class="dot depot-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M9 20v-6h6v6" /></svg></span>Depot</span>
+                    <span class="legend-item"><span class="dot dest-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-7.5 8-13a8 8 0 1 0-16 0c0 5.5 8 13 8 13Z" /><circle cx="12" cy="9" r="2.5" /></svg></span>Destination</span>
+                </div>
+            </div>
+
+            <div class="route-stats hidden" id="route-stats" aria-live="polite"></div>
+
+            <div id="map"></div>
+        </section>
+
+
+
+        <section class="zoneA">
+            <div class="heading1">
+                <h1>ROW 1: CENTRAL & WEST REGIONS (ZONE A - Core City & ZONE D - Industrial)</h1>
+                <p>6 Stations - 12/26 Free - Avg 105 kW</p>
+            </div>
+            <div class="cards">
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">120 kW</p>
+                        <p class="peak">Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Sangli Central Hub</h1>
+                        <p class="sub-info">Zone A - City Center</p>
+                        <p class="charges"><span class="vacant">2 / 4</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">50 kW</p>
+                        <p class="off-peak">Off-Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Majestic Transit Depot</h1>
+                        <p class="sub-info">Zone A - Central Bus Station</p>
+                        <p class="charges"><span class="vacant">3 / 4</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">150 kW</p>
+                        <p class="peak">Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Indiranagar Core Hub</h1>
+                        <p class="sub-info">Zone A - Commercial</p>
+                        <p class="charges"><span class="vacant">1 / 4</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">120 kW</p>
+                        <p class="peak">Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Peenya Depot Charger</h1>
+                        <p class="sub-info">Zone D - Industrial Zone</p>
+                        <p class="charges"><span class="vacant">3 / 6</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">120 kW</p>
+                        <p class="peak">Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Kupwad MIDC Station</h1>
+                        <p class="sub-info">Zone D - Industrial Area</p>
+                        <p class="charges"><span class="vacant">1 / 6</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">50 kW</p>
+                        <p class="off-peak">Off-Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Yeshwanthpur Station</h1>
+                        <p class="sub-info">Zone D - Logistics Hub</p>
+                        <p class="charges"><span class="vacant">2 / 4</span>Free</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="zoneB">
+            <div class="heading2">
+                <h1>ROW 2: SOUTH, EAST & NORTH REGIONS (ZONE B - Tech Hubs | ZONE C - IT Corridor | ZONE E - Highway)</h1>
+                <p>6 Stations - 16/26 Free - Avg 85 kW</p>
+            </div>
+            <div class="cards">
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">120 kW</p>
+                        <p class="peak">Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Electronic City Depot</h1>
+                        <p class="sub-info">Zone B - Tech Hub</p>
+                        <p class="charges"><span class="vacant">2 / 6</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">50 kW</p>
+                        <p class="off-peak">Off-Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Koramangala Station</h1>
+                        <p class="sub-info">Zone B - Urban Center</p>
+                        <p class="charges"><span class="vacant">3 / 4</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">150 kW</p>
+                        <p class="peak">Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Whitefield Depot Hub</h1>
+                        <p class="sub-info">Zone C - IT Computer</p>
+                        <p class="charges"><span class="vacant">2 / 6</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">50 kW</p>
+                        <p class="off-peak">Off-Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">ITPL Tech Station</h1>
+                        <p class="sub-info">Zone C - Buisness Park</p>
+                        <p class="charges"><span class="vacant">3 / 4</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">50 kW</p>
+                        <p class="off-peak">Off-Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Ashta Highway Point</h1>
+                        <p class="sub-info">Zone E - Highway</p>
+                        <p class="charges"><span class="vacant">4 / 4</span>Free</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="details">
+                        <p class="energy">50 kW</p>
+                        <p class="peak">Peak</p>
+                    </div>
+                    <div class="info">
+                        <h1 class="place">Tasgaon Road Hub</h1>
+                        <p class="sub-info">Zone E - South Road</p>
+                        <p class="charges"><span class="vacant">0 / 2</span>Free</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="vehicles.js"></script>
+    <script src="station.js"></script>
+</body>
+
+</html>

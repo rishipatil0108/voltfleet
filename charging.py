@@ -10,7 +10,7 @@ import pandas as pd
 
 import config
 from energy_model import HybridEnergyModel
-from feasibility import evaluate_pairs
+from dispatch import evaluate_pairs
 
 
 @dataclass(frozen=True)

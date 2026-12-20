@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VoltFleet · EV Dispatch Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+/* ============ tokens (from dashboard.css) ============ */
+:root {
+    color-scheme: dark;
+    --background: #171917;
+    --surface: #202220;
+    --surface-raised: #252825;
+    --line: #303430;
+    --line-2: #343834;
+    --text: #f5f6f4;
+    --muted: #9a9f99;
+    --green: #2ed178;
+    --green-soft: #1b3828;
+    --dest: #ff6b6b;
+    --amber: #e6b84a;
+    --amber-soft: #3a2f12;
+    --blue: #6cb8ff;
+    --blue-soft: #1c2c3a;
+    --red-soft: #3a1c1c;
+    --content-width: 1280px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "DM Sans", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.hide { display: none; }
+.meta { font-size: 13px; color: var(--muted); }
+
+/* ============ header ============ */
+.site-header {
+    min-height: 84px;
+    padding: 12px 5%;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    border-bottom: 1px solid var(--line);
+}
+.brand {
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0; font-size: 20px; font-weight: 700; white-space: nowrap;
+}
+.brand-mark {
+    width: 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 9px; background: var(--green-soft);
+}
+.brand-tag {
+    padding: 5px 8px; border: 1px solid #294532; border-radius: 20px;
+    color: var(--green); font-size: 12px;
+}
+.main-nav {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 28px; margin-left: auto; font-size: 16px;
+}
+.main-nav a { color: #c2c5c1; }
+.main-nav a.active, .main-nav a:hover { color: var(--green); }
+
+/* ============ page layout ============ */
+.dashboard-main {
+    width: min(var(--content-width), calc(100% - 10%));
+    margin: 0 auto;
+    padding: 48px 0 80px;
+}
+.dashboard-heading {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; margin-bottom: 28px;
+}
+.eyebrow {
+    margin: 0 0 12px; color: var(--green);
+    font-size: 11px; font-weight: 700; letter-spacing: .14em;
+}
+.live-dot {
+    display: inline-block; width: 7px; height: 7px; margin-right: 8px;
+    border-radius: 50%; background: var(--green); box-shadow: 0 0 10px #2ed17866;
+}
+.dashboard-heading h1 {
+    margin: 0 0 8px;
+    font-family: "Space Grotesk", "DM Sans", sans-serif;
+    font-size: clamp(38px, 5vw, 52px); line-height: 1; letter-spacing: -.05em;
+}
+.dashboard-heading p:last-child { margin: 0; color: var(--muted); }
+.date-button {
+    min-height: 44px; padding: 0 15px;
+    border: 1px solid var(--line); border-radius: 9px;
+    background: var(--surface); color: #dfe2de; font: inherit; font-size: 13px;
+    cursor: default;
+}
+.date-button span:first-child { margin-right: 7px; color: var(--green); }
+
+/* ============ stat cards ============ */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stat-card {
+    min-height: 150px; padding: 18px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.stat-label {
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--muted); font-size: 13px;
+}
+.stat-icon {
+    width: 31px; height: 31px; display: grid; place-items: center;
+    border-radius: 8px; background: var(--green-soft); color: var(--green);
+    font-size: 10px; font-weight: 700;
+}
+.stat-card > strong {
+    display: block; margin: 12px 0 8px;
+    font-family: "Space Grotesk", "DM Sans", sans-serif; font-size: 32px; line-height: 1;
+}
+.stat-card p { margin: 0; color: #7f847f; font-size: 12px; }
+.trend-up { color: var(--green); }
+
+/* ============ panels ============ */
+.fleet-status {
+    margin-top: 18px; padding: 18px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.section { margin-top: 28px; }
+.panel-heading {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding-bottom: 14px;
+}
+.panel-kicker { margin: 0 0 5px; color: #7d827c; font-size: 9px; letter-spacing: .12em; }
+.panel-heading h2 {
+    margin: 0; font-family: "Space Grotesk", "DM Sans", sans-serif; font-size: 20px;
+}
+.panel-note { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+
+/* ============ controls ============ */
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+input {
+    font: inherit; width: 90px; padding: 7px 9px; border-radius: 8px;
+    border: 1px solid var(--line-2); background: var(--background); color: var(--text);
+}
+input:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+button {
+    font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--line-2); background: var(--surface-raised); color: var(--text);
+    cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--green); }
+button:disabled { opacity: .55; cursor: default; }
+button.primary { background: var(--green); border-color: var(--green); color: #0d1f15; font-weight: 600; }
+
+/* ============ tables ============ */
+.tw { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 520px; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { color: #7f847f; font-weight: 600; font-size: 12px; }
+td.r { white-space: normal; color: var(--muted); }
+.ftable { border: 1px solid var(--line-2); border-radius: 9px; padding: 4px 10px; margin-top: 12px; }
+.cmp td.n, .cmp th.n { text-align: right; }
+
+/* ============ compare ============ */
+.lg { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+.lg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.fig { background: #fff; color: #222; border-radius: 10px; padding: 8px; margin-top: 12px; }
+.fig svg { display: block; width: 100%; height: auto; }
+
+/* ============ fleet table ============ */
+.vehicle-table { border: 1px solid var(--line-2); border-radius: 9px; overflow: hidden; }
+.table-row {
+    display: grid; grid-template-columns: 1.25fr .7fr 1fr 1fr;
+    align-items: center; min-height: 74px; padding: 10px 14px;
+    border-top: 1px solid var(--line-2);
+}
+.table-head { min-height: 42px; background: #1b1e1b; color: #7f847f; font-size: 11px; border-top: 0; }
+.fleet-table { overflow: auto; max-height: 560px; }
+.fleet-table .table-row {
+    grid-template-columns: 1.5fr .9fr 1.2fr 1.1fr .6fr .7fr .8fr;
+    min-width: 780px; min-height: 64px;
+}
+.fleet-table .table-head { position: sticky; top: 0; z-index: 1; min-height: 42px; }
+.vehicle-cell { display: flex; align-items: center; gap: 10px; }
+.vthumb {
+    width: 48px; height: 36px; flex-shrink: 0; object-fit: cover;
+    border-radius: 7px; background: #fff; border: 1px solid var(--line-2);
+}
+.vehicle-number {
+    width: 38px; height: 38px; display: grid; place-items: center; flex-shrink: 0;
+    border-radius: 8px; background: var(--green-soft); color: var(--green);
+    font-size: 11px; font-weight: 700;
+}
+.vehicle-cell strong, .vehicle-cell small { display: block; }
+.vehicle-cell strong { margin-bottom: 3px; font-size: 13px; }
+.vehicle-cell small { color: #818680; font-size: 10px; }
+.status {
+    display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+    border-radius: 20px; font-size: 11px;
+}
+.status.ready { background: #203627; color: var(--green); }
+.status.charging { background: #2c3322; color: #d0db74; }
+.status.route { background: var(--blue-soft); color: var(--blue); }
+.status.maint { background: var(--red-soft); color: var(--dest); }
+.battery-cell { display: grid; grid-template-columns: minmax(70px, 120px) 38px; align-items: center; gap: 8px; }
+.battery-track { height: 6px; overflow: hidden; border-radius: 6px; background: #3a3e3a; }
+.battery-track i { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+.battery-track i.mid { background: var(--amber); }
+.battery-track i.low { background: var(--dest); }
+.battery-cell strong { font-size: 12px; }
+.cell-muted { color: #c2c5c1; font-size: 13px; }
+
+/* ============ responsive ============ */
+@media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+    .site-header { flex-wrap: wrap; gap: 12px; }
+    .brand-tag { display: none; }
+    .main-nav { gap: 18px; font-size: 14px; margin-left: 0; width: 100%; justify-content: flex-start; }
+    .dashboard-heading { flex-direction: column; align-items: flex-start; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .dashboard-main { padding-top: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="home.html" aria-label="VoltFleet home">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="#2ed178" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>
+        <span>VoltFleet</span>
+        <span class="brand-tag">EV Fleet Manager</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+        <a href="home.html">Home</a>
+        <a class="active" href="index.html">Dashboard</a>
+        <a id="navmap" href="map.html">Deliveries</a>
+        <a id="navst" href="station.html">Stations</a>
+    </nav>
+</header>
+
+<main class="dashboard-main" id="overview">
+    <section class="dashboard-heading" aria-labelledby="greet">
+        <div>
+            <p class="eyebrow"><span class="live-dot"></span> LIVE FLEET OVERVIEW</p>
+            <h1 id="greet">Good morning, Team</h1>
+            <p>Here is what is happening across your fleet today. All operational data is simulated.</p>
+        </div>
+        <button class="date-button" type="button" aria-live="off"><span aria-hidden="true">◷</span><span id="clk"></span></button>
+    </section>
+
+    <section class="stats-grid" id="kpis" aria-label="Fleet statistics"></section>
+
+    <section class="fleet-status" aria-labelledby="run-title">
+        <div class="panel-heading">
+            <div><p class="panel-kicker">SCENARIO</p><h2 id="run-title">Run dispatch</h2></div>
+            <span id="st" class="meta"></span>
+        </div>
+        <div class="bar">
+            <label>Vehicles<input id="nv" type="number" min="1" max="60" value="20"></label>
+            <label>Deliveries<input id="nd" type="number" min="1" max="30" value="6"></label>
+            <label>Seed<input id="sd" type="number" min="0" value="42"></label>
+            <label>Temp (°C)<input id="tp" type="number" min="-5" max="50" value="30"></label>
+            <button id="run" class="primary" type="button">Run dispatch</button>
+        </div>
+    </section>
+
+    <section class="fleet-status section" id="compare" aria-labelledby="cmp-title">
+        <div class="panel-heading">
+            <div><p class="panel-kicker">BEFORE VS AFTER</p><h2 id="cmp-title">Manual dispatcher vs optimised</h2></div>
+        </div>
+        <p class="panel-note">Same simulated fleet and deliveries handled two ways: a rule-based "manual manager" (nearest vehicle, plug in at shift end) and the optimiser. Uses the Vehicles / Deliveries / Seed / Temp fields above.</p>
+        <div class="bar">
+            <label>Scenarios<input id="ns" type="number" min="1" max="30" value="10"></label>
+            <button id="cmp" class="primary" type="button">Compare</button>
+            <span id="cst" class="meta"></span>
+        </div>
+        <div id="cmpout"></div>
+    </section>
+
+    <section class="fleet-status section" id="fleet-sec" aria-labelledby="fleet-title">
+        <div class="panel-heading">
+            <div><p class="panel-kicker">VEHICLE STATUS</p><h2 id="fleet-title">Fleet at a glance</h2></div>
+        </div>
+        <div id="fleetout"></div>
+    </section>
+</main>
+
+<script src="vehicles.js"></script>
+<script>
+const PRELOAD=null/*PRELOAD*/;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let LAST=null;
+
+/* greeting + clock (device time) */
+function tick(){
+  const n=new Date(),h=n.getHours();
+  $("greet").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Team";
+  $("clk").textContent="Today, "+n.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+}
+tick();setInterval(tick,1000);
+
+const STATUS={available:["Ready","ready"],on_route:["On route","route"],charging:["Charging","charging"],maintenance:["Maintenance","maint"]};
+
+function render(S){
+  const cnt=k=>S.fleet.filter(v=>v.status===k).length;
+  const sels=S.deliveries.filter(d=>d.sel);
+  const avg=sels.length?(sels.reduce((a,d)=>a+d.sel.soc1,0)/sels.length).toFixed(1)+"%":"n/a";
+  const ch=S.charging;
+  const rate=S.total?Math.round(100*S.assigned/S.total):0;
+  const cards=[
+    ["Deliveries assigned",`${S.assigned}/${S.total}`,"DL",`<span class="trend-up">${rate}%</span> assigned · ${S.total-S.assigned} queued`],
+    ["Avg SoC left",avg,"⚡","after trip, assigned vehicles"],
+    ["Vehicles available",`${cnt("available")}/${S.fleet.length}`,"EV",`${cnt("on_route")} on route · ${cnt("charging")} charging · ${cnt("maintenance")} in maintenance`],
+    ["Charging cost",ch?"₹"+ch.cost.toLocaleString("en-IN"):"n/a","₹",
+      !ch?"restart the server with the updated dispatch.py":ch.vehicles?`${ch.kwh} kWh · ₹${ch.inr_per_kwh}/kWh · ${ch.vehicles} vehicle(s) to charge`:"no vehicles need charging"]];
+  $("kpis").innerHTML=cards.map(c=>`<article class="stat-card"><div class="stat-label"><span>${c[0]}</span><span class="stat-icon" aria-hidden="true">${c[2]}</span></div><strong>${c[1]}</strong><p>${c[3]}</p></article>`).join("");
+
+  const rowsF=S.fleet.map(v=>{
+    const st=STATUS[v.status]||[v.status,""],lv=v.soc<30?"low":v.soc<50?"mid":"";
+    return `<div class="table-row" role="row">
+      <span class="vehicle-cell" role="cell">${vehImg(v.model,true)}<span><strong>${esc(v.model)}</strong><small>${esc(v.id)} · ${esc(v.cls)}</small></span></span>
+      <span role="cell"><span class="status ${st[1]}">${st[0]}</span></span>
+      <span class="battery-cell" role="cell"><span class="battery-track"><i class="${lv}" style="width:${Math.max(0,Math.min(100,v.soc))}%"></i></span><strong>${v.soc}%</strong></span>
+      <span class="cell-muted" role="cell">${esc(v.depot)}</span>
+      <span class="cell-muted" role="cell">${v.soh}%</span>
+      <span class="cell-muted" role="cell">${v.kwh}</span>
+      <span class="cell-muted" role="cell">${v.payload} kg</span></div>`}).join("");
+  $("fleetout").innerHTML=`<div class="vehicle-table fleet-table" role="table" aria-label="Fleet vehicle status">
+    <div class="table-row table-head" role="row"><span role="columnheader">Vehicle</span><span role="columnheader">Status</span><span role="columnheader">Battery</span><span role="columnheader">Depot</span><span role="columnheader">SoH</span><span role="columnheader">kWh now</span><span role="columnheader">Payload</span></div>${rowsF}</div>`;
+}
+
+function renderCompare(C){
+  const f=v=>v===null||v===undefined?"-":v;
+  const rows=C.table.map(r=>`<tr><td>${esc(r.label)}</td><td class="n">${f(r.manual)}</td><td class="n">${f(r.optimised)}</td></tr>`).join("");
+  $("cmpout").innerHTML=`<div class="lg"><span><i style="background:#d97706"></i>Manual dispatcher</span><span><i style="background:#0f766e"></i>Optimised</span><span>${C.n_seeds} scenario(s) - charts drawn with matplotlib</span></div>
+   <div class="fig">${C.figs.metrics}</div><div class="fig">${C.figs.load}</div><div class="fig">${C.figs.soc}</div>
+   <div class="ftable tw"><table class="cmp"><tr><th>Metric (mean)</th><th class="n">Manual</th><th class="n">Optimised</th></tr>${rows}</table></div>`}
+async function compare(){
+  const q=new URLSearchParams({vehicles:$("nv").value,deliveries:Math.max($("nd").value,10),seed:$("sd").value,temp:$("tp").value,scenarios:$("ns").value});
+  $("cst").textContent="Running comparison (can take a minute)...";$("cmp").disabled=true;
+  try{const res=await fetch("/api/compare?"+q);let j=null;try{j=await res.json()}catch(_){}
+    if(!res.ok)throw new Error(j&&j.error?j.error:(res.status===404?"HTTP 404 - /api/compare not found: replace app.py and restart the server":"HTTP "+res.status));
+    renderCompare(j);$("cst").textContent="";}
+  catch(e){$("cst").textContent="Comparison failed: "+(e.message==="Failed to fetch"?"cannot reach the server - is `python app.py serve` still running?":e.message);}
+  $("cmp").disabled=false;
+}
+
+async function run(){
+  const q=new URLSearchParams({vehicles:$("nv").value,deliveries:$("nd").value,seed:$("sd").value,temp:$("tp").value});
+  $("st").textContent="Running…";$("run").disabled=true;
+  try{const res=await fetch("/api/dispatch?"+q);if(!res.ok)throw new Error(res.status);LAST=await res.json();render(LAST);$("navmap").href="map.html?"+q;$("navst").href="station.html?"+q;$("st").textContent="";}
+  catch(e){$("st").textContent="Server error – is `python app.py serve` running?";}
+  $("run").disabled=false;
+}
+if(PRELOAD){const P=PRELOAD.params;$("nv").value=P.vehicles;$("nd").value=P.deliveries;$("sd").value=P.seed;$("tp").value=P.temp;
+  $("run").disabled=true;$("cmp").disabled=true;$("ns").disabled=true;$("st").textContent="Static snapshot (no server)";render(PRELOAD);
+  if(PRELOAD.compare)renderCompare(PRELOAD.compare);else $("cst").textContent="No comparison in this snapshot";}
+else{$("run").onclick=run;$("cmp").onclick=compare;run();}
+</script>
+</body>
+</html>

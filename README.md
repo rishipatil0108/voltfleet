@@ -1,34 +1,62 @@
-# EV Fleet Dispatch Assistant - Pune last-mile prototype
+# EV Fleet Dispatch Assistant - Bengaluru last-mile prototype
 
 Hybrid system: rule-based feasibility -> hybrid (physics + ML) energy model -> global assignment
-(Hungarian) -> low-battery alerts and charging-appointment scheduler. **All operational data is simulated.**
+(Hungarian) -> low-battery alerts and charging-appointment scheduler, with a CLI and a small web dashboard.
+**All operational data is simulated.**
 
-## Run
+## Setup
 ```
-pip install pandas numpy scikit-learn scipy matplotlib pytest
-python main.py --vehicles 20 --deliveries 30 --seed 42      # add --temp 38, --verbose, --no-plot, --outdir
-python -m pytest -q
+pip install -r requirements.txt        # pandas numpy scikit-learn scipy matplotlib pytest flask
 ```
-Keep `EV_fleet_shortlist_2W_3W.csv` next to `main.py` (or pass `--csv`).
-Outputs (folder `output/`): `assignments.csv`, `unassigned.csv`, `alerts.csv`, `appointments.csv`,
+Keep `EV_fleet_shortlist_2W_3W.csv` in the same folder as `app.py` (path set by `CSV_PATH` in `config.py`).
+
+## Run (single entry point: `app.py`)
+```
+python app.py run     --vehicles 20 --deliveries 30 --seed 42 --temp 30   # full pipeline + CSVs (add --verbose, --no-plot, --outdir)
+python app.py summary --vehicles 10 --deliveries 6                        # parameters + selected vehicle per delivery
+python app.py serve   --port 5000                                         # live dashboard at http://127.0.0.1:5000
+python app.py export  --vehicles 20 --deliveries 6                        # standalone dashboard.html snapshot (no server)
+python app.py compare --vehicles 20 --deliveries 30 --seeds 20 [--png]    # manual dispatcher vs optimised: charts + CSVs
+```
+Defaults: `run` 20 vehicles / 30 deliveries, `summary` 10 / 6, `export` 20 / 6; seed 42; temperature 30 C.
+
+**Outputs of `run`** (folder `output/`): `assignments.csv`, `unassigned.csv`, `alerts.csv`, `appointments.csv`,
 `feasibility_log.csv` (every vehicle x delivery pair with its rejection reason), `fleet.csv`, `deliveries.csv`,
-`soc_before_after.png`.
+`soc_before_after.png` (only with `--plot`).
+**Dashboard:** `serve` exposes `GET /api/dispatch` (vehicles, deliveries, seed, temp) and `POST /api/dispatch/send`.
+The Dispatch button calls `trigger_dispatch_command()` in `app.py`, which currently only appends the command to
+`output/dispatch_log.jsonl`; replace its body with a real integration (MQTT, REST, SMS, ...).
+The dashboard also has a **Manual dispatcher vs optimised** section (Compare button, `GET /api/compare`) showing three matplotlib bar-chart figures (metrics, charging by hour, per-vehicle SoC) embedded in the page as inline SVG - no image files - plus a metrics table.
+`export` bakes a scenario and a 5-scenario comparison into `dashboard.html`, which opens without a server and has no Dispatch button.
 
-## Modules
-`config.py` (all weights, margins, thresholds, placeholders) | `simulate_fleet.py` | `simulate_deliveries.py` |
-`feasibility.py` | `energy_model.py` | `assignment.py` | `charging.py` | `main.py` | `utils.py` | `tests/`
+## Files
+| File | Role |
+|---|---|
+| `app.py` | CLI entry point (`run`, `summary`, `serve`, `export`), Flask server, plotting |
+| `config.py` | every weight, margin, threshold, depot/location and placeholder assumption |
+| `simulate.py` | geometry helpers, CSV catalog loader (with placeholders), synthetic fleet and deliveries |
+| `dispatch.py` | feasibility filter, assignment scoring + Hungarian solver, `run_scenario()` used by the dashboard |
+| `energy_model.py` | physics baseline + gradient-boosting residual; `get_model()` returns a cached, fitted model |
+| `charging.py` | low-battery alerts, priority score, charging-appointment scheduler |
+| `manual_baseline.py` | simulated manual fleet manager (nearest-vehicle assignment, plug-in at shift end) used as the "before" |
+| `compare.py` | runs manual vs optimised on identical scenarios, writes `compare_*.png` / `compare_*.csv` |
+| `index.html` | dashboard front end (live via `serve`, or embedded snapshot via `export`) |
+| `requirements.txt` | Python dependencies |
 
 ## Data provenance
 **From the CSV (real shortlist data):** model names, vehicle class, battery_kwh, energy_kwh_per_100km,
 stated range, max_speed_kmh (7 of 8 models), compatible charger strings.
 
-**Placeholder assumptions (CSV columns are empty; set in `config.PLACEHOLDER_SPECS`, warning printed every run):**
+**Placeholder assumptions (CSV columns are empty; set in `config.PLACEHOLDER_SPECS`, warning printed by `run`):**
 payload_kg / cargo_volume_l: e-2W 15 kg / 40 L; Treo Yaari 550 kg / 1500 L; E-ALFA 450 kg / 1400 L; Ape E-City 500 kg / 1500 L.
 Missing max_speed (Treo Yaari SFT): default 50 km/h.
 
-**Simulated (nothing real):** vehicle SoC (normal 55 +/- 25, clipped 8-100), SoH (80-100), status mix, locations (jitter around
-3 Pune depots), shift ends (17:00-21:30), current load; deliveries (locations, weights, volumes, windows, express flag,
-route gradient); ambient temperature (default 30 C); the 4 chargers, their tariffs and peak/off-peak hours.
+**Simulated (nothing real):** vehicle SoC (normal 55 +/- 25, clipped 8-100), SoH (80-100), status mix
+(70% available, 12% on route, 10% charging, 8% maintenance), vehicle locations (jitter around 3 Bengaluru depots:
+Whitefield, Electronic City, Yeshwanthpur), shift ends (17:00-21:30), current load; deliveries (pickup at a depot, drop at one of
+6 fixed locations: Koramangala, Indiranagar, Jayanagar, MG Road, Malleshwaram, HSR Layout; weights, volumes, windows,
+express flag, route gradient); ambient temperature (default 30 C); simulated "now" 09:00 (`SIM_START`); the 4 chargers,
+their tariffs and peak/off-peak hours.
 The ML energy model is trained on **synthetic** data generated from the physics model plus gradient/SoH/stop-go effects and noise,
 so its MAE/R2 measure recovery of that synthetic world, not real-world accuracy.
 
@@ -37,21 +65,30 @@ so its MAE/R2 measure recovery of that synthetic world, not real-world accuracy.
 2. Usable kWh = battery_kwh x SoH/100; SoC is a percentage of that usable capacity.
 3. Road distance = haversine x 1.3. Trip = deadhead (vehicle -> pickup) + delivery leg; return leg to nearest depot is checked separately.
 4. Average speed: 25 km/h (e-2W), 20 km/h (e-3W), capped by max speed; +10 min service time per delivery.
-5. Feasibility rules (first failing rule is the reported reason): status, payload, volume, energy x (1+20%) <= usable kWh,
-   >= 15% SoC after trip, return leg affordable, time window, shift end.
-6. Energy baseline = kWh/100km / 100 / safety x load factor (+35% at full payload) x U-shaped speed factor x temperature factor.
-   Final = baseline + GradientBoosting residual (features: load, load fraction, distance, speed, gradient, temperature, SoH, baseline).
-   Deadhead and return legs use gradient 0.
-7. Assignment cost = weighted sum of 5 normalised components (battery left, load fit, energy cost, wear proxy, slack). Express deliveries get a
-   cost bonus and a higher slack weight. One delivery per vehicle per run (no multi-stop batching). Infeasible pairs cost 1e6 and are dropped.
+5. Feasibility rules (first failing rule is the reported reason, all failing codes are logged): status, payload, volume,
+   energy x (1+20%) <= usable kWh, >= 15% SoC after trip, return leg affordable (with the same 20% margin), time window, shift end.
+6. Energy baseline = kWh/100km / 100 / safety x load factor (+35% at full payload) x U-shaped speed factor (optimum 30 km/h)
+   x temperature factor (+0.8%/C below 22 C, +0.5%/C above 32 C).
+   Final = baseline + GradientBoosting residual (features: load, load fraction, distance, speed, gradient, temperature, SoH, baseline),
+   floored at 50% of baseline. Deadhead and return legs use gradient 0.
+7. Assignment cost = weighted sum of 5 normalised components (battery left 0.30, load fit 0.25, energy cost 0.15, wear 0.15, slack 0.15).
+   Express deliveries get a 1.5x slack weight and a cost bonus. One delivery per vehicle per run (no multi-stop batching),
+   so with few available vehicles many deliveries are queued. Infeasible pairs cost 1e6 and are dropped.
 8. Alerts consider only `available` vehicles, evaluated after assignment (assigned vehicles are assumed back at the nearest depot with
    reduced SoC). on_route / charging / maintenance vehicles are ignored; vehicles already charging do not occupy chargers.
 9. Trigger CANNOT_COVER_PENDING = a queued delivery is feasible at 100% SoC but blocked now only by battery rules.
    "Pending load" sums all such deliveries (each is a separate possible job, so the sum is an upper bound on what a vehicle could serve).
-10. Priority = 0.4 x load + 0.2 x distance + 0.4 x SLA urgency (+ 0.05 x low-SoC tie-breaker, an addition to the spec so that
+10. Priority = 0.4 x load + 0.2 x distance + 0.4 x SLA urgency (+ 0.05 x low-SoC tie-breaker, an addition so that
     low-SoC vehicles with no pending jobs are still ranked).
-11. Charging: target 90% SoC; time = kWh / min(charger kW, vehicle max kW); no charging losses; no travel time to the charger; 15-min grid,
-    5-min buffer between sessions; tariffs (INR/kWh) 8.5 AC3.3, 10 AC7.4, 14 DC15, x1.25 at 18-22h, x0.75 at 22-06h.
-    Deadline: earliest reachable pending delivery -> else critical SoC (<15%) within 3 h -> else 07:00 next day. Cheapest slot meeting the deadline wins.
+11. Charging: target 90% SoC; time = kWh / min(charger kW, vehicle max kW: 3.3 e-2W, 10 e-3W); no charging losses; no travel time to the
+    charger; 15-min grid, 5-min buffer between sessions, 36 h planning horizon; tariffs (INR/kWh) 8.5 AC 3.3 kW (x2), 10 AC 7.4 kW,
+    14 DC 15 kW, x1.25 at 18-22h, x0.75 at 22-06h.
+    Deadline: earliest reachable pending delivery -> else critical SoC (<15%) within 3 h -> else 07:00 next day. Cheapest slot meeting the deadline wins;
+    if none does, the earliest-finishing slot is used and flagged "DEADLINE AT RISK".
 12. Charger compatibility: connector names parsed from `compatible_chargers_per_report` and matched to charger connector type
     (e-2W: Bharat AC001, LEV AC; e-3W: Bharat AC001, Bharat DC001, Type-II AC).
+13. Manual baseline (`manual_baseline.py`, parameters in `config.py`): deliveries handled express first, each to the nearest available
+    vehicle whose (noisy) SoC reading is >= 30% and that fits the load; 15% of picks are random. The manager does not compute trip energy,
+    so a pick can fail; outcomes are judged with the same feasibility rules (ok / late / battery_fail). Vehicles below 60% SoC are plugged in
+    at shift end (immediately below 20%), first-come-first-served, ignoring tariffs. This is a plausible rule-based imitation, not measured
+    manager behaviour.
